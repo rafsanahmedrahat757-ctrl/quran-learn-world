@@ -24,7 +24,9 @@ android {
         applicationId = "com.md.quranlearn.world"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // minSdk 24 (Android 7.0): flutter_tts requires minSdk 24, so the
+        // Flutter default of 21 fails the manifest merger in GitHub Actions.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
