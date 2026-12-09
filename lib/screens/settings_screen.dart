@@ -154,7 +154,35 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               // ---- phone voice ----
               SectionTitle(t('voicePick', lang)),
-              AppCard(child: _VoicePicker(state: state)),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t('voiceDepth', lang),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Slider(
+                            // left = deeper, right = lighter
+                            value: progress.ttsPitch,
+                            min: 0.4,
+                            max: 1.2,
+                            divisions: 8,
+                            onChanged: state.setTtsPitch,
+                            onChangeEnd: (_) =>
+                                state.speak('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 20),
+                    _VoicePicker(state: state),
+                  ],
+                ),
+              ),
               const SizedBox(height: 18),
               // ---- reset ----
               AppCard(

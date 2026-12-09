@@ -476,4 +476,12 @@ const Map<String, Map<String, String>> extraStrings = {
     'id': 'Ayat',
     'ar': 'آية',
   },
+  'voiceDepth': {
+    'bn': 'কণ্ঠ ভারী করুন (পুরুষ কণ্ঠের মতো)',
+    'en': 'Deeper voice (more male-sounding)',
+    'ur': 'آواز گہری کریں (مردانہ)',
+    'hi': 'आवाज़ भारी करें (पुरुष जैसी)',
+    'id': 'Suara lebih berat (mirip pria)',
+    'ar': 'صوت أعمق (أقرب للرجالي)',
+  },
 };

@@ -79,14 +79,20 @@ class TtsService {
     }
   }
 
-  /// Speaks [text] at [rate] (0.2 slow … 0.7 fast).
+  /// Speaks [text] at [rate] (0.2 slow … 0.7 fast). A [pitch] below 1.0 makes
+  /// the voice deeper (more male-sounding).
   /// Returns true if the phone accepted the request.
-  Future<bool> speakArabic(String text, {double rate = 0.45}) async {
+  Future<bool> speakArabic(
+    String text, {
+    double rate = 0.45,
+    double pitch = 1.0,
+  }) async {
     if (!_ready) await init();
     if (!_ready) return false;
     try {
       await _tts.stop();
       await _tts.setSpeechRate(rate);
+      await _tts.setPitch(pitch);
       final result = await _tts.speak(text);
       return result == 1;
     } catch (_) {

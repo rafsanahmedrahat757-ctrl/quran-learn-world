@@ -15,6 +15,7 @@ class ProgressService {
   static const _lessonBestKey = 'lesson_quiz_best';
   static const _reciterKey = 'reciter_id';
   static const _voiceKey = 'tts_voice_name';
+  static const _pitchKey = 'tts_pitch';
 
   Set<int> _completed = {};
   String _language = 'bn';
@@ -27,6 +28,7 @@ class ProgressService {
   int _lessonBest = 0;
   String _reciter = 'Alafasy_128kbps';
   String _ttsVoice = '';
+  double _ttsPitch = 0.6; // low pitch = deeper, more male-sounding voice
 
   Set<int> get completed => _completed;
   String get language => _language;
@@ -38,6 +40,7 @@ class ProgressService {
   int get lessonBest => _lessonBest;
   String get reciter => _reciter;
   String get ttsVoice => _ttsVoice;
+  double get ttsPitch => _ttsPitch;
   bool isComplete(int lessonId) => _completed.contains(lessonId);
 
   /// Number of completed lessons inside a list of lesson ids.
@@ -81,6 +84,7 @@ class ProgressService {
     _lessonBest = prefs.getInt(_lessonBestKey) ?? 0;
     _reciter = prefs.getString(_reciterKey) ?? 'Alafasy_128kbps';
     _ttsVoice = prefs.getString(_voiceKey) ?? '';
+    _ttsPitch = (prefs.getDouble(_pitchKey) ?? 0.6).clamp(0.4, 1.2).toDouble();
   }
 
   Future<void> _saveCompleted() async {
@@ -147,6 +151,12 @@ class ProgressService {
     _reciter = id;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_reciterKey, id);
+  }
+
+  Future<void> setTtsPitch(double value) async {
+    _ttsPitch = value.clamp(0.4, 1.2).toDouble();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_pitchKey, _ttsPitch);
   }
 
   Future<void> setTtsVoice(String name) async {

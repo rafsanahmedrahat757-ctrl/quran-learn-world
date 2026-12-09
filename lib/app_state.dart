@@ -86,6 +86,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setTtsPitch(double value) async {
+    await progress.setTtsPitch(value);
+    notifyListeners();
+  }
+
   Future<void> setTtsVoice(String name) async {
     await progress.setTtsVoice(name);
     await tts.useVoice(name);
@@ -115,6 +120,6 @@ class AppState extends ChangeNotifier {
   Future<bool> speak(String text, {bool slow = false}) {
     unawaited(qari.stop());
     final rate = slow ? 0.28 : progress.ttsRate;
-    return tts.speakArabic(text, rate: rate);
+    return tts.speakArabic(text, rate: rate, pitch: progress.ttsPitch);
   }
 }
