@@ -1,0 +1,28 @@
+# Flutter / Dart
+.dart_tool/
+.build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+*.snap
+*.iml
+.idea/
+*.log
+
+# Android
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/.gradle/
+android/local.properties
+**/GeneratedPluginRegistrant.java
+
+# iOS (kept for future)
+ios/Pods/
+ios/.symlinks/
+
+# Misc
+.DS_Store
+flutter.tar.xz
