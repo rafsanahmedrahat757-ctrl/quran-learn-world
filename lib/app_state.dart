@@ -1,6 +1,8 @@
-// Shared app state: selected language + lesson progress + TTS.
+// Shared app state: language, theme, lesson progress, streak and TTS.
 // Passed down to screens through constructors (no extra packages).
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
+
 import 'services/progress_service.dart';
 import 'services/tts_service.dart';
 
@@ -11,6 +13,17 @@ class AppState extends ChangeNotifier {
 
   bool get loaded => _loaded;
   String get lang => progress.language;
+
+  ThemeMode get themeMode {
+    switch (progress.themeMode) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      default:
+        return ThemeMode.system;
+    }
+  }
 
   Future<void> init() async {
     await progress.load();
@@ -24,13 +37,52 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> toggleComplete(int lessonId) async {
-    await progress.toggleComplete(lessonId);
+  Future<void> setThemeMode(String mode) async {
+    await progress.setThemeMode(mode);
+    notifyListeners();
+  }
+
+  Future<void> setArabicScale(double value) async {
+    await progress.setArabicScale(value);
+    notifyListeners();
+  }
+
+  Future<void> setTtsRate(double value) async {
+    await progress.setTtsRate(value);
+    notifyListeners();
+  }
+
+  /// Toggles a lesson; finishing a lesson also counts for the daily streak.
+  /// Returns true if the lesson is now complete.
+  Future<bool> toggleComplete(int lessonId) async {
+    final nowComplete = await progress.toggleComplete(lessonId);
+    if (nowComplete) {
+      await progress.markStudiedToday();
+    }
+    notifyListeners();
+    return nowComplete;
+  }
+
+  Future<void> finishLetterQuiz(int score) async {
+    await progress.saveLetterBest(score);
+    await progress.markStudiedToday();
+    notifyListeners();
+  }
+
+  Future<void> finishLessonQuiz(int score) async {
+    await progress.saveLessonBest(score);
+    await progress.markStudiedToday();
     notifyListeners();
   }
 
   Future<void> resetProgress() async {
     await progress.reset();
     notifyListeners();
+  }
+
+  /// Speaks Arabic text at the learner's chosen speed (or slower).
+  Future<bool> speak(String text, {bool slow = false}) {
+    final rate = slow ? 0.28 : progress.ttsRate;
+    return tts.speakArabic(text, rate: rate);
   }
 }

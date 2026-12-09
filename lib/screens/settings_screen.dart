@@ -1,67 +1,207 @@
 import 'package:flutter/material.dart';
+
 import '../app_state.dart';
 import '../data/translations.dart';
+import '../theme/app_theme.dart';
+import '../widgets/common.dart';
 import '../widgets/language_selector.dart';
 
-/// Settings: change language, reset progress, about this app.
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends StatelessWidget {
   final AppState state;
 
   const SettingsScreen({super.key, required this.state});
 
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool _resetDone = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final lang = widget.state.lang;
-    return Scaffold(
-      appBar: AppBar(title: Text(t('settings', lang))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            t('language', lang),
-            style: Theme.of(context).textTheme.titleMedium,
+  Future<void> _confirmReset(BuildContext context) async {
+    final lang = state.lang;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(t('resetProgress', lang)),
+        content: Text(t('confirmReset', lang)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(t('cancel', lang)),
           ),
-          const SizedBox(height: 10),
-          LanguageSelector(state: widget.state),
-          const SizedBox(height: 24),
-          FilledButton.tonalIcon(
-            onPressed: () async {
-              await widget.state.resetProgress();
-              if (mounted) setState(() => _resetDone = true);
-            },
-            icon: const Icon(Icons.refresh),
-            label: Text(t('resetProgress', lang)),
-          ),
-          if (_resetDone)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                t('resetDone', lang),
-                style: const TextStyle(color: Colors.green),
-              ),
-            ),
-          const SizedBox(height: 24),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(t('about', lang)),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Quran Learn World v1.0.0\nPackage: com.md.quranlearn.world',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(t('delete', lang)),
           ),
         ],
       ),
+    );
+    if (ok != true) return;
+    await state.resetProgress();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(t('resetDone', lang))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = state.lang;
+    final progress = state.progress;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TabHeader(title: t('settings', lang)),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+            children: [
+              // ---- language ----
+              SectionTitle(t('language', lang)),
+              AppCard(child: LanguageChips(state: state)),
+              const SizedBox(height: 18),
+              // ---- theme ----
+              SectionTitle(t('theme', lang)),
+              AppCard(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment<String>(
+                        value: 'system',
+                        label: Text(t('themeSystem', lang)),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'light',
+                        label: Text(t('themeLight', lang)),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'dark',
+                        label: Text(t('themeDark', lang)),
+                      ),
+                    ],
+                    selected: {progress.themeMode},
+                    onSelectionChanged: (s) => state.setThemeMode(s.first),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              // ---- arabic text size ----
+              SectionTitle(t('arabicSize', lang)),
+              AppCard(
+                child: Column(
+                  children: [
+                    Text(
+                      'بِسْمِ اللَّهِ',
+                      textDirection: TextDirection.rtl,
+                      style: arabicStyle(
+                        context,
+                        size: 34,
+                        scale: progress.arabicScale,
+                        color: AppColors.emerald,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    Slider(
+                      value: progress.arabicScale,
+                      min: 0.8,
+                      max: 1.6,
+                      divisions: 8,
+                      label: '${(progress.arabicScale * 100).round()}%',
+                      onChanged: state.setArabicScale,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              // ---- speech speed ----
+              SectionTitle(t('speechSpeed', lang)),
+              AppCard(
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.slow_motion_video_rounded,
+                            color: scheme.onSurfaceVariant),
+                        Expanded(
+                          child: Slider(
+                            value: progress.ttsRate,
+                            min: 0.2,
+                            max: 0.7,
+                            divisions: 10,
+                            onChanged: state.setTtsRate,
+                          ),
+                        ),
+                        Icon(Icons.speed_rounded,
+                            color: scheme.onSurfaceVariant),
+                      ],
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        onPressed: () => state.speak('بِسْمِ اللَّهِ'),
+                        icon: const Icon(Icons.volume_up_rounded),
+                        label: Text(t('preview', lang)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              // ---- reset ----
+              AppCard(
+                onTap: () => _confirmReset(context),
+                child: Row(
+                  children: [
+                    Icon(Icons.restart_alt_rounded, color: scheme.error),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        t('resetProgress', lang),
+                        style: TextStyle(
+                          color: scheme.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              // ---- about ----
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded,
+                            color: AppColors.gold),
+                        const SizedBox(width: 10),
+                        Text(
+                          t('appName', lang),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          'v2.0',
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      t('about', lang),
+                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

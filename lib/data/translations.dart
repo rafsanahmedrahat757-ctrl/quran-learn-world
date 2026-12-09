@@ -3,6 +3,8 @@
 // Language codes: bn (Bangla), en (English), ur (Urdu),
 // hi (Hindi), id (Indonesian), ar (Arabic).
 
+import 'ui_extra.dart';
+
 const Map<String, Map<String, String>> uiStrings = {
   'appName': {
     'bn': 'কুরআন শিখি বিশ্বজুড়ে',
@@ -248,7 +250,7 @@ const Map<String, Map<String, String>> uiStrings = {
 
 /// Helper: look up a UI string, falling back to English.
 String t(String key, String lang) {
-  final entry = uiStrings[key];
+  final entry = uiStrings[key] ?? extraStrings[key];
   if (entry == null) return key;
   return entry[lang] ?? entry['en'] ?? key;
 }

@@ -1,6 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_learn_world/data/lessons_data.dart';
+import 'package:quran_learn_world/data/letters_data.dart';
+import 'package:quran_learn_world/logic/letter_quiz.dart';
 import 'package:quran_learn_world/data/translations.dart';
+import 'package:quran_learn_world/data/ui_extra.dart';
 import 'package:quran_learn_world/models/models.dart';
 
 void main() {
@@ -54,6 +59,45 @@ void main() {
       for (final lang in langs) {
         expect(entry.value[lang], isNotNull,
             reason: 'UI string ${entry.key} missing $lang');
+      }
+    }
+  });
+
+  test('there are 28 letters with unique names', () {
+    expect(arabicLetters.length, 28);
+    expect(arabicLetters.map((l) => l.nameEn).toSet().length, 28);
+    expect(arabicLetters.map((l) => l.nameBn).toSet().length, 28);
+    expect(arabicLetters.map((l) => l.char).toSet().length, 28);
+  });
+
+  test('letter quiz builds 10 valid questions', () {
+    final qs = buildLetterQuiz(random: Random(7));
+    expect(qs.length, 10);
+    expect(qs.map((q) => q.answer.char).toSet().length, 10);
+    for (final q in qs) {
+      expect(q.options.length, 4);
+      expect(q.options.toSet().length, 4);
+      expect(q.correctIndex, greaterThanOrEqualTo(0));
+      expect(q.options[q.correctIndex], q.answer);
+    }
+  });
+
+  test('extra UI strings exist for every language', () {
+    const langs = ['bn', 'en', 'ur', 'hi', 'id', 'ar'];
+    for (final key in ['hello', 'navHome', 'alphabet', 'letterQuiz', 'quizGood']) {
+      for (final lang in langs) {
+        expect(t(key, lang), isNot(key), reason: '$key missing for $lang');
+      }
+    }
+  });
+
+  test('every extra UI string has all 6 languages', () {
+    const langs = ['bn', 'en', 'ur', 'hi', 'id', 'ar'];
+    for (final entry in extraStrings.entries) {
+      for (final lang in langs) {
+        expect(entry.value[lang], isNotNull,
+            reason: '${entry.key} missing $lang');
+        expect(entry.value[lang]!.isNotEmpty, true);
       }
     }
   });

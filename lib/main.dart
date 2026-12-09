@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'app_state.dart';
-import 'screens/home_screen.dart';
+import 'data/translations.dart';
+import 'screens/shell_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const QuranLearnWorldApp());
@@ -28,17 +31,18 @@ class _QuranLearnWorldAppState extends State<QuranLearnWorldApp> {
   @override
   void dispose() {
     _state.tts.dispose();
+    _state.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _state,
+    return ListenableBuilder(
+      listenable: _state,
       builder: (context, _) {
         final lang = _state.lang;
         return MaterialApp(
-          title: 'Quran Learn World',
+          title: t('appName', lang),
           debugShowCheckedModeBanner: false,
           locale: Locale(lang),
           supportedLocales: const [
@@ -54,25 +58,11 @@ class _QuranLearnWorldAppState extends State<QuranLearnWorldApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF0B7A4B),
-              brightness: Brightness.light,
-            ),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFF0B7A4B),
-              foregroundColor: Colors.white,
-              centerTitle: true,
-            ),
-            textTheme: const TextTheme(
-              // Large, readable Arabic text in lesson cards.
-              displayLarge: TextStyle(fontSize: 34, height: 1.8),
-              displayMedium: TextStyle(fontSize: 28, height: 1.8),
-            ),
-          ),
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: _state.themeMode,
           home: _state.loaded
-              ? HomeScreen(state: _state)
+              ? ShellScreen(state: _state)
               : const Scaffold(
                   body: Center(child: CircularProgressIndicator()),
                 ),
