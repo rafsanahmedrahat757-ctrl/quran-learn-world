@@ -168,15 +168,43 @@ class SettingsScreen extends StatelessWidget {
                           child: Slider(
                             // left = deeper, right = lighter
                             value: progress.ttsPitch,
-                            min: 0.4,
+                            min: 0.3,
                             max: 1.2,
-                            divisions: 8,
+                            divisions: 9,
                             onChanged: state.setTtsPitch,
                             onChangeEnd: (_) =>
                                 state.speak('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'),
                           ),
                         ),
                       ],
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final p in <MapEntry<String, double>>[
+                          MapEntry('voiceDeep', 0.4),
+                          MapEntry('voiceMid', 0.65),
+                          MapEntry('voiceNormal', 1.0),
+                        ])
+                          ChoiceChip(
+                            label: Text(t(p.key, lang)),
+                            selected: (progress.ttsPitch - p.value).abs() < 0.08,
+                            onSelected: (_) async {
+                              await state.setTtsPitch(p.value);
+                              await state.speak(
+                                  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ');
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      t('voiceInstall', lang),
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 12.5,
+                        height: 1.5,
+                      ),
                     ),
                     const Divider(height: 20),
                     _VoicePicker(state: state),

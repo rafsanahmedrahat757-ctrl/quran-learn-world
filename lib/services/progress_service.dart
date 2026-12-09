@@ -84,7 +84,7 @@ class ProgressService {
     _lessonBest = prefs.getInt(_lessonBestKey) ?? 0;
     _reciter = prefs.getString(_reciterKey) ?? 'Alafasy_128kbps';
     _ttsVoice = prefs.getString(_voiceKey) ?? '';
-    _ttsPitch = (prefs.getDouble(_pitchKey) ?? 0.6).clamp(0.4, 1.2).toDouble();
+    _ttsPitch = (prefs.getDouble(_pitchKey) ?? 0.6).clamp(0.3, 1.2).toDouble();
   }
 
   Future<void> _saveCompleted() async {
@@ -154,7 +154,7 @@ class ProgressService {
   }
 
   Future<void> setTtsPitch(double value) async {
-    _ttsPitch = value.clamp(0.4, 1.2).toDouble();
+    _ttsPitch = value.clamp(0.3, 1.2).toDouble();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_pitchKey, _ttsPitch);
   }
