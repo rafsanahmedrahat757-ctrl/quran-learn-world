@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../data/lessons_data.dart';
+import '../data/recitation_data.dart';
 import '../data/translations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/reciter_chips.dart';
 
 /// Opens the lesson screen for [lessonId].
 Future<void> openLesson(BuildContext context, AppState state, int lessonId) {
@@ -44,13 +46,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
   @override
   void dispose() {
-    _state.tts.stop();
+    _state.stopAudio();
     super.dispose();
   }
 
   void _go(int id) {
     if (id < 1 || id > allLessons.length) return;
-    _state.tts.stop();
+    _state.stopAudio();
     setState(() => _id = id);
   }
 
@@ -62,6 +64,149 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(t('noVoice', _state.lang))));
     }
+  }
+
+
+  Future<void> _playAyah(
+    List<AyahRef> refs,
+    int index, {
+    bool all = false,
+  }) async {
+    final ok = await _state.playAyahs(refs, index, all: all);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(t('qariError', _state.lang))));
+    }
+  }
+
+  /// Arabic lines with a play button each, Qari picker and "play all".
+  List<Widget> _qariSection(
+    BuildContext context,
+    Lesson lesson,
+    List<String> lines,
+    List<AyahRef> refs,
+    double scale,
+    String lang,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final accent = accentOf(context);
+    return [
+      AppCard(
+        borderColor: AppColors.gold,
+        radius: 28,
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 16),
+        child: ValueListenableBuilder<int?>(
+          valueListenable: _state.qari.playingIndex,
+          builder: (context, playing, _) {
+            return Column(
+              children: [
+                for (var i = 0; i < lines.length; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(vertical: 3),
+                    decoration: BoxDecoration(
+                      color: playing == i
+                          ? AppColors.gold.withValues(alpha: 0.14)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => _playAyah(refs, i),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: playing == i
+                                    ? AppColors.gold
+                                    : AppColors.gold.withValues(alpha: 0.15),
+                              ),
+                              child: Icon(
+                                playing == i
+                                    ? Icons.graphic_eq_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: playing == i ? AppColors.ink : accent,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                lines[i],
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl,
+                                style: arabicStyle(
+                                  context,
+                                  size: 30,
+                                  scale: scale,
+                                  color: playing == i ? accent : null,
+                                  weight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                Divider(color: scheme.outlineVariant, height: 24),
+                Text(
+                  lesson.transliteration,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    color: scheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 14),
+      ValueListenableBuilder<int?>(
+        valueListenable: _state.qari.playingIndex,
+        builder: (context, playing, _) {
+          return FilledButton.icon(
+            onPressed: playing == null
+                ? () => _playAyah(refs, 0, all: true)
+                : _state.stopAudio,
+            icon: Icon(
+              playing == null ? Icons.play_circle_rounded : Icons.stop_rounded,
+            ),
+            label: Text(
+              playing == null ? t('playAll', lang) : t('stop', lang),
+            ),
+          );
+        },
+      ),
+      const SizedBox(height: 16),
+      Text(
+        t('reciter', lang),
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+      ),
+      const SizedBox(height: 10),
+      ReciterChips(state: _state),
+      const SizedBox(height: 8),
+      Text(
+        t('needsInternet', lang),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+          height: 1.5,
+        ),
+      ),
+      const SizedBox(height: 6),
+    ];
   }
 
   Future<void> _toggleComplete() async {
@@ -97,6 +242,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         final theme = Theme.of(context);
         final scheme = theme.colorScheme;
         final isLong = lesson.arabic.length > 40;
+        final refs = lessonAyahs[lesson.id] ?? const <AyahRef>[];
+        final lines = lesson.arabic.split('\n');
+        final hasQari = refs.isNotEmpty && refs.length == lines.length;
 
         return Scaffold(
           body: Column(
@@ -170,6 +318,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                     key: ValueKey<int>(lesson.id),
                     padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
                     children: [
+                      if (!hasQari) ...[
                       // ---- Arabic card ----
                       AppCard(
                         borderColor: AppColors.gold,
@@ -242,6 +391,14 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             },
                           ),
                         ],
+                      ),
+                      ] else ..._qariSection(
+                        context,
+                        lesson,
+                        lines,
+                        refs,
+                        scale,
+                        lang,
                       ),
                       const SizedBox(height: 10),
                       Row(

@@ -140,7 +140,7 @@ class _FilterPill extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.emeraldDeep : Colors.white,
+            color: selected ? AppColors.ink : Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 13.5,
           ),
@@ -249,7 +249,7 @@ class _LessonTile extends StatelessWidget {
                     child: Text(
                       t('nextUp', lang),
                       style: const TextStyle(
-                        color: Color(0xFFB8892B),
+                        color: AppColors.gold,
                         fontWeight: FontWeight.w800,
                         fontSize: 11.5,
                       ),

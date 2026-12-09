@@ -44,6 +44,21 @@ class HomeScreen extends StatelessWidget {
       padding: EdgeInsets.zero,
       children: [
         HeaderBanner(
+          backdrop: PositionedDirectional(
+            end: -4,
+            top: 30,
+            child: Text(
+              'اقْرَأْ',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontSize: 128,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+                color: AppColors.gold.withValues(alpha: 0.10),
+                fontFamilyFallback: arabicFontFallback,
+              ),
+            ),
+          ),
           child: SafeArea(
             bottom: false,
             child: Column(
@@ -133,7 +148,7 @@ class HomeScreen extends StatelessWidget {
                                 text:
                                     '${progress.streak} ${t('dayStreak', lang)}',
                                 background: AppColors.gold,
-                                foreground: AppColors.emeraldDeep,
+                                foreground: AppColors.ink,
                               ),
                             ],
                           ),
@@ -227,7 +242,7 @@ class HomeScreen extends StatelessWidget {
                   _QuickTile(
                     icon: Icons.abc_rounded,
                     label: t('alphabet', lang),
-                    color: AppColors.emerald,
+                    color: AppColors.gold,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
@@ -238,7 +253,7 @@ class HomeScreen extends StatelessWidget {
                   _QuickTile(
                     icon: Icons.quiz_rounded,
                     label: t('letterQuiz', lang),
-                    color: const Color(0xFFB8892B),
+                    color: AppColors.gold,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
@@ -249,13 +264,13 @@ class HomeScreen extends StatelessWidget {
                   _QuickTile(
                     icon: Icons.record_voice_over_rounded,
                     label: t('tajweed', lang),
-                    color: const Color(0xFF1B7F8C),
+                    color: AppColors.gold,
                     onTap: () => onOpenLessons(3),
                   ),
                   _QuickTile(
                     icon: Icons.fact_check_rounded,
                     label: t('lessonQuiz', lang),
-                    color: const Color(0xFF8A4F7D),
+                    color: AppColors.gold,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(

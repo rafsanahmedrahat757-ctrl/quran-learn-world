@@ -119,7 +119,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   style: arabicStyle(
                     context,
                     size: 44,
-                    color: AppColors.emerald,
+                    color: accentOf(context),
                     weight: FontWeight.w700,
                   ),
                 ),
@@ -220,8 +220,8 @@ class _QuizScreenState extends State<QuizScreen> {
             value: fraction,
             size: 170,
             stroke: 14,
-            color: AppColors.emerald,
-            trackColor: AppColors.emerald.withValues(alpha: 0.15),
+            color: accentOf(context),
+            trackColor: accentOf(context).withValues(alpha: 0.15),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -229,7 +229,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   '$_score/$total',
                   style: theme.textTheme.displaySmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.emerald,
+                    color: accentOf(context),
                   ),
                 ),
                 Text(t('yourScore', lang)),

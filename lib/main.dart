@@ -31,6 +31,7 @@ class _QuranLearnWorldAppState extends State<QuranLearnWorldApp> {
   @override
   void dispose() {
     _state.tts.dispose();
+    _state.qari.dispose();
     _state.dispose();
     super.dispose();
   }

@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../data/lessons_data.dart';
 import '../data/letters_data.dart';
 import '../data/translations.dart';
+import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'alphabet_screen.dart';
 import 'letter_quiz_screen.dart';
@@ -34,7 +35,7 @@ class PracticeScreen extends StatelessWidget {
             children: [
               _PracticeCard(
                 icon: Icons.abc_rounded,
-                color: const Color(0xFF0B6B4D),
+                color: AppColors.gold,
                 title: t('alphabet', lang),
                 subtitle: t('alphabetIntro', lang),
                 badge: '${arabicLetters.length}',
@@ -43,7 +44,7 @@ class PracticeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               _PracticeCard(
                 icon: Icons.quiz_rounded,
-                color: const Color(0xFFB8892B),
+                color: AppColors.gold,
                 title: t('letterQuiz', lang),
                 subtitle: t('letterQuizIntro', lang),
                 badge: '${progress.letterBest}/10',
@@ -53,7 +54,7 @@ class PracticeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               _PracticeCard(
                 icon: Icons.fact_check_rounded,
-                color: const Color(0xFF8A4F7D),
+                color: AppColors.gold,
                 title: t('lessonQuiz', lang),
                 subtitle: t('quizIntro', lang),
                 badge: '${progress.lessonBest}/${quizQuestions.length}',

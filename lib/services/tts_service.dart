@@ -6,9 +6,18 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+/// One Arabic voice installed on the phone.
+class TtsVoice {
+  final String name;
+  final String locale;
+
+  const TtsVoice(this.name, this.locale);
+}
+
 class TtsService {
   final FlutterTts _tts = FlutterTts();
   bool _ready = false;
+  List<TtsVoice>? _voices;
 
   /// True while the phone is speaking. Screens listen to this.
   final ValueNotifier<bool> speaking = ValueNotifier<bool>(false);
@@ -25,6 +34,48 @@ class TtsService {
       _ready = true;
     } catch (_) {
       _ready = false;
+    }
+  }
+
+  /// Arabic voices installed on the phone (cached after the first call).
+  Future<List<TtsVoice>> arabicVoices() async {
+    final cached = _voices;
+    if (cached != null) return cached;
+    final found = <TtsVoice>[];
+    try {
+      final raw = await _tts.getVoices;
+      if (raw is List) {
+        for (final item in raw) {
+          if (item is Map) {
+            final name = item['name']?.toString() ?? '';
+            final locale = item['locale']?.toString() ?? '';
+            if (name.isNotEmpty && locale.toLowerCase().startsWith('ar')) {
+              found.add(TtsVoice(name, locale));
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // no voices available
+    }
+    found.sort((a, b) => a.name.compareTo(b.name));
+    _voices = found;
+    return found;
+  }
+
+  /// Switches to the voice called [name] (empty = phone default).
+  Future<void> useVoice(String name) async {
+    if (name.isEmpty) return;
+    final voices = await arabicVoices();
+    for (final v in voices) {
+      if (v.name == name) {
+        try {
+          await _tts.setVoice({'name': v.name, 'locale': v.locale});
+        } catch (_) {
+          // keep the current voice
+        }
+        return;
+      }
     }
   }
 

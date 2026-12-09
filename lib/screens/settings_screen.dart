@@ -4,7 +4,9 @@ import '../app_state.dart';
 import '../data/translations.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../services/tts_service.dart';
 import '../widgets/language_selector.dart';
+import '../widgets/reciter_chips.dart';
 
 class SettingsScreen extends StatelessWidget {
   final AppState state;
@@ -96,7 +98,7 @@ class SettingsScreen extends StatelessWidget {
                         context,
                         size: 34,
                         scale: progress.arabicScale,
-                        color: AppColors.emerald,
+                        color: accentOf(context),
                         weight: FontWeight.w600,
                       ),
                     ),
@@ -145,6 +147,14 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 18),
+              // ---- qari ----
+              SectionTitle(t('reciter', lang)),
+              AppCard(child: ReciterChips(state: state)),
+              const SizedBox(height: 18),
+              // ---- phone voice ----
+              SectionTitle(t('voicePick', lang)),
+              AppCard(child: _VoicePicker(state: state)),
               const SizedBox(height: 18),
               // ---- reset ----
               AppCard(
@@ -201,6 +211,86 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Lists the Arabic voices installed on the phone so the learner can pick
+/// a deep male voice for letters and signs.
+class _VoicePicker extends StatefulWidget {
+  final AppState state;
+
+  const _VoicePicker({required this.state});
+
+  @override
+  State<_VoicePicker> createState() => _VoicePickerState();
+}
+
+class _VoicePickerState extends State<_VoicePicker> {
+  List<TtsVoice>? _voices;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final voices = await widget.state.tts.arabicVoices();
+    if (!mounted) return;
+    setState(() => _voices = voices);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final lang = state.lang;
+    final scheme = Theme.of(context).colorScheme;
+    final voices = _voices;
+
+    if (voices == null) {
+      return const Padding(
+        padding: EdgeInsets.all(12),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (voices.isEmpty) {
+      return Text(
+        t('voiceNone', lang),
+        style: TextStyle(color: scheme.onSurfaceVariant, height: 1.5),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          t('voiceHint', lang),
+          style: TextStyle(color: scheme.onSurfaceVariant, height: 1.5),
+        ),
+        const SizedBox(height: 6),
+        for (var i = 0; i < voices.length; i++)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(
+              '${t('voiceN', lang)} ${i + 1}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
+              '${voices[i].locale} · ${voices[i].name}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5),
+            ),
+            trailing: state.progress.ttsVoice == voices[i].name
+                ? Icon(Icons.check_circle_rounded, color: accentOf(context))
+                : const Icon(Icons.play_circle_outline_rounded),
+            onTap: () async {
+              await state.setTtsVoice(voices[i].name);
+              await state.speak('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ');
+            },
+          ),
       ],
     );
   }

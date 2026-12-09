@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_learn_world/data/lessons_data.dart';
 import 'package:quran_learn_world/data/letters_data.dart';
+import 'package:quran_learn_world/data/recitation_data.dart';
 import 'package:quran_learn_world/logic/letter_quiz.dart';
 import 'package:quran_learn_world/data/translations.dart';
 import 'package:quran_learn_world/data/ui_extra.dart';
@@ -100,5 +101,21 @@ void main() {
         expect(entry.value[lang]!.isNotEmpty, true);
       }
     }
+  });
+
+  test('Qari ayah lines match the lesson text', () {
+    for (final entry in lessonAyahs.entries) {
+      final lesson = allLessons.firstWhere((l) => l.id == entry.key);
+      expect(lesson.arabic.split('\n').length, entry.value.length,
+          reason: 'lesson ${entry.key} lines vs ayahs');
+    }
+  });
+
+  test('ayah URLs are built correctly', () {
+    final url = ayahUrl(reciters.first, const AyahRef(1, 2));
+    expect(url, 'https://everyayah.com/data/Alafasy_128kbps/001002.mp3');
+    final url2 = ayahUrl(reciterById('Husary_128kbps'), const AyahRef(112, 4));
+    expect(url2, 'https://everyayah.com/data/Husary_128kbps/112004.mp3');
+    expect(reciterById('missing').folder, reciters.first.folder);
   });
 }

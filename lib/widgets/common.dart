@@ -50,43 +50,54 @@ class PatternPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Green gradient banner with the star pattern behind its [child].
+/// Midnight gradient banner with a faint gold star pattern behind [child].
+/// An optional [backdrop] (e.g. big calligraphy) sits behind the content.
 class HeaderBanner extends StatelessWidget {
   final Widget child;
+  final Widget? backdrop;
   final EdgeInsetsGeometry padding;
   final double bottomRadius;
 
   const HeaderBanner({
     super.key,
     required this.child,
+    this.backdrop,
     this.padding = const EdgeInsets.fromLTRB(20, 16, 20, 28),
     this.bottomRadius = 32,
   });
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.vertical(
+      bottom: Radius.circular(bottomRadius),
+    );
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.emeraldLight, AppColors.emerald, AppColors.emeraldDeep],
+          colors: [Color(0xFF1B2A4A), Color(0xFF111B33), AppColors.ink],
         ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(bottomRadius),
+        borderRadius: radius,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.gold.withValues(alpha: 0.55),
+            width: 1.2,
+          ),
         ),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(bottomRadius),
-        ),
+        borderRadius: radius,
         child: Stack(
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: PatternPainter(Colors.white.withValues(alpha: 0.08)),
+                painter: PatternPainter(
+                  AppColors.gold.withValues(alpha: 0.07),
+                ),
               ),
             ),
+            if (backdrop != null) backdrop!,
             Padding(padding: padding, child: child),
           ],
         ),
@@ -330,13 +341,13 @@ class InfoPill extends StatelessWidget {
 Color partColor(int part) {
   switch (part) {
     case 1:
-      return AppColors.emerald;
+      return AppColors.gold;
     case 2:
-      return const Color(0xFFB8892B);
+      return AppColors.jade;
     case 3:
-      return const Color(0xFF1B7F8C);
+      return const Color(0xFF6FA8DC);
     default:
-      return const Color(0xFF8A4F7D);
+      return const Color(0xFFC98BB9);
   }
 }
 

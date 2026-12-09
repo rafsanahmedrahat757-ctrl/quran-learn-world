@@ -13,16 +13,20 @@ class ProgressService {
   static const _lastStudyKey = 'last_study_day';
   static const _letterBestKey = 'letter_quiz_best';
   static const _lessonBestKey = 'lesson_quiz_best';
+  static const _reciterKey = 'reciter_id';
+  static const _voiceKey = 'tts_voice_name';
 
   Set<int> _completed = {};
   String _language = 'bn';
-  String _themeMode = 'system'; // system | light | dark
+  String _themeMode = 'dark'; // system | light | dark
   double _arabicScale = 1.0;
   double _ttsRate = 0.45;
   int _streak = 0;
   String _lastStudy = '';
   int _letterBest = 0;
   int _lessonBest = 0;
+  String _reciter = 'Alafasy_128kbps';
+  String _ttsVoice = '';
 
   Set<int> get completed => _completed;
   String get language => _language;
@@ -32,6 +36,8 @@ class ProgressService {
   int get completedCount => _completed.length;
   int get letterBest => _letterBest;
   int get lessonBest => _lessonBest;
+  String get reciter => _reciter;
+  String get ttsVoice => _ttsVoice;
   bool isComplete(int lessonId) => _completed.contains(lessonId);
 
   /// Number of completed lessons inside a list of lesson ids.
@@ -66,13 +72,15 @@ class ProgressService {
         .where((e) => e >= 1 && e <= 27)
         .toSet();
     _language = prefs.getString(_languageKey) ?? 'bn';
-    _themeMode = prefs.getString(_themeKey) ?? 'system';
+    _themeMode = prefs.getString(_themeKey) ?? 'dark';
     _arabicScale = (prefs.getDouble(_arabicScaleKey) ?? 1.0).clamp(0.8, 1.6).toDouble();
     _ttsRate = (prefs.getDouble(_ttsRateKey) ?? 0.45).clamp(0.2, 0.7).toDouble();
     _streak = prefs.getInt(_streakKey) ?? 0;
     _lastStudy = prefs.getString(_lastStudyKey) ?? '';
     _letterBest = prefs.getInt(_letterBestKey) ?? 0;
     _lessonBest = prefs.getInt(_lessonBestKey) ?? 0;
+    _reciter = prefs.getString(_reciterKey) ?? 'Alafasy_128kbps';
+    _ttsVoice = prefs.getString(_voiceKey) ?? '';
   }
 
   Future<void> _saveCompleted() async {
@@ -133,6 +141,18 @@ class ProgressService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_streakKey, _streak);
     await prefs.setString(_lastStudyKey, _lastStudy);
+  }
+
+  Future<void> setReciter(String id) async {
+    _reciter = id;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_reciterKey, id);
+  }
+
+  Future<void> setTtsVoice(String name) async {
+    _ttsVoice = name;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_voiceKey, name);
   }
 
   Future<void> saveLetterBest(int score) async {

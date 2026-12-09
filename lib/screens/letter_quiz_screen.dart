@@ -132,7 +132,7 @@ class _LetterQuizScreenState extends State<LetterQuizScreen> {
                   style: arabicStyle(
                     context,
                     size: 84,
-                    color: AppColors.emerald,
+                    color: accentOf(context),
                     weight: FontWeight.w700,
                   ).copyWith(height: 1.4),
                 )
@@ -144,7 +144,7 @@ class _LetterQuizScreenState extends State<LetterQuizScreen> {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.emerald,
+                      color: accentOf(context),
                     ),
                   ),
                 ),
@@ -276,8 +276,8 @@ class _LetterQuizScreenState extends State<LetterQuizScreen> {
             value: fraction,
             size: 170,
             stroke: 14,
-            color: AppColors.emerald,
-            trackColor: AppColors.emerald.withValues(alpha: 0.15),
+            color: accentOf(context),
+            trackColor: accentOf(context).withValues(alpha: 0.15),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -285,7 +285,7 @@ class _LetterQuizScreenState extends State<LetterQuizScreen> {
                   '$_score/$total',
                   style: theme.textTheme.displaySmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.emerald,
+                    color: accentOf(context),
                   ),
                 ),
                 Text(t('yourScore', lang)),

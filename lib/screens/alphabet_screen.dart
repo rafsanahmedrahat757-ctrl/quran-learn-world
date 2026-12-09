@@ -50,7 +50,7 @@ class AlphabetScreen extends StatelessWidget {
                         style: arabicStyle(
                           context,
                           size: 34,
-                          color: AppColors.emerald,
+                          color: accentOf(context),
                           weight: FontWeight.w700,
                         ).copyWith(height: 1.3),
                       ),
@@ -97,7 +97,7 @@ class AlphabetScreen extends StatelessWidget {
                   style: arabicStyle(
                     sheetContext,
                     size: 84,
-                    color: AppColors.emerald,
+                    color: accentOf(sheetContext),
                     weight: FontWeight.w700,
                   ).copyWith(height: 1.3),
                 ),
