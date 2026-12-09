@@ -1,0 +1,36 @@
+# Build Quran Learn World — debug APK + AAB on every push
+# Why this exists: this machine has Flutter but no Android SDK / Java,
+# so a release APK/AAB cannot be built locally. GitHub Actions provides
+# the Android toolchain in the cloud. Once this repo is pushed to GitHub,
+# every push to main builds a debug APK you can install on a phone to try,
+# plus a debug AAB. A signed Play Store release still needs an upload
+# keystore (see README.md) — that is a separate step, not done here.
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.32.8"
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+      - run: flutter build appbundle --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-learn-world-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-learn-world-debug-aab
+          path: build/app/outputs/bundle/debug/app-debug.aab
