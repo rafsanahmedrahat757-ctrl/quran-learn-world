@@ -100,3 +100,7 @@ Listen button uses the phone's own text-to-speech voice.
 
 All original lesson content in this repository is the work of this project.
 Do not copy lesson text from other Quran learning apps into this project.
+
+The source code is released under the MIT License (see the LICENSE file).
+The lesson text, explanations, translations, quiz questions and any audio or
+images are not covered by the MIT License.
