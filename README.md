@@ -21,15 +21,12 @@ Arabic**.
     Al-Falaq & An-Nas, plus revision and a final quiz
 - **6 UI languages** with a language selector on the home screen. Every
   lesson title and explanation is translated into all 6 languages.
-- **Audio pronunciation** via the phone's built-in text-to-speech
-  (`flutter_tts`, Arabic `ar-SA`, slow speed). No audio files are bundled.
-  If the phone has no Arabic voice installed, the app shows a friendly note
-  instead of crashing.
+- **Audio:** Surah ayahs play real Qari recitation streamed from the internet (internet connection needed). Letters and signs are read with the phone's text-to-speech (`flutter_tts`).
 - **Progress tracking** saved on the phone with `shared_preferences` —
   completed lessons, progress bar (x / 27), and a Continue button.
 - **5-question quiz** at the end, with a score screen.
 - **Settings:** change language, reset progress.
-- Clean, original Material 3 design (green/teal theme, large Arabic text).
+- Dark Material 3 design with large Arabic text, bottom navigation, an alphabet chart and a letter quiz.
 
 ## Project layout
 
@@ -93,8 +90,7 @@ from the "Learn Quran in 27 Hours" app or any other app, book or website.
 The only scripture included is the Quranic Arabic text itself (Surah
 Al-Fatiha, Al-Ikhlas, Al-Falaq, An-Nas), which is public-domain scripture.
 All explanations of that text are short, simple summaries written by us —
-no copyrighted translation was used. No recitation audio is bundled; the
-Listen button uses the phone's own text-to-speech voice.
+no copyrighted translation was used. No recitation audio is bundled; surah recitation is streamed from the internet.
 
 ## License
 
